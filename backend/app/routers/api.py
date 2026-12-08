@@ -24,6 +24,14 @@ class JamBody(BaseModel):
     note: str = ""
 
 
+class EraseBody(BaseModel):
+    mode: str = Field("消失", description="剔除档：消失 或 暂存")
+
+
+class StartNextBody(BaseModel):
+    head_id: str | None = None
+
+
 @router.get("/机头")
 def api_heads():
     return spool.list_heads()
@@ -32,6 +40,16 @@ def api_heads():
 @router.get("/作业")
 def api_jobs():
     return spool.list_jobs()
+
+
+@router.get("/暂存")
+def api_stash():
+    return spool.list_stash()
+
+
+@router.get("/剔除档")
+def api_erase_ops():
+    return spool.list_erase_ops()
 
 
 @router.get("/独占")
@@ -66,6 +84,32 @@ def api_enqueue(body: EnqueueBody):
 def api_start(job_id: int):
     try:
         return spool.start_print(job_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/开打手/下一笔")
+def api_start_next(body: StartNextBody | None = None):
+    head_id = body.head_id if body else None
+    try:
+        return spool.start_next(head_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/作业/{job_id}/剔除")
+def api_erase(job_id: int, body: EraseBody | None = None):
+    mode = body.mode if body else "消失"
+    try:
+        return spool.erase_job(job_id, mode)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/暂存/{job_id}/召回")
+def api_recall(job_id: int):
+    try:
+        return spool.recall_job(job_id)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 

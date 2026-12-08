@@ -29,6 +29,18 @@ export default function StartPrint() {
     }
   }
 
+  async function startNext() {
+    setErr("");
+    setMsg("");
+    try {
+      const r = await api.startNext();
+      setMsg(`开打手取下一笔：作业#${r.id} 已开打`);
+      await refresh();
+    } catch (ex) {
+      setErr(ex.message);
+    }
+  }
+
   async function finish(id) {
     setErr("");
     setMsg("");
@@ -52,6 +64,14 @@ export default function StartPrint() {
       </p>
       <div className="panel">
         <h3 style={{ marginTop: 0, fontFamily: "var(--display)" }}>可开打</h3>
+        <div className="row">
+          <button type="button" className="ghost" onClick={startNext}>
+            取下一笔排队
+          </button>
+          <span className="lead" style={{ margin: 0 }}>
+            取队首排队笔；剔除飞行中不会取到应消失笔。
+          </span>
+        </div>
         <table>
           <thead>
             <tr>

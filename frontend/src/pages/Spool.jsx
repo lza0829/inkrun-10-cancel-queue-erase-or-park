@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import ErasePanel from "./ErasePanel";
+import StashPanel from "./StashPanel";
 
 export default function Spool() {
   const [heads, setHeads] = useState([]);
   const [jobs, setJobs] = useState([]);
+  const [stash, setStash] = useState([]);
   const [title, setTitle] = useState("班组日报");
   const [headId, setHeadId] = useState("head-a");
   const [pages, setPages] = useState(3);
@@ -11,9 +14,10 @@ export default function Spool() {
   const [err, setErr] = useState("");
 
   async function refresh() {
-    const [h, j] = await Promise.all([api.heads(), api.jobs()]);
+    const [h, j, s] = await Promise.all([api.heads(), api.jobs(), api.stash()]);
     setHeads(h);
     setJobs(j);
+    setStash(s);
   }
 
   useEffect(() => {
@@ -88,6 +92,8 @@ export default function Spool() {
         {msg && <p className="okmsg">{msg}</p>}
         {err && <p className="msg">{err}</p>}
       </div>
+      <ErasePanel jobs={jobs} onChanged={refresh} />
+      <StashPanel stash={stash} onChanged={refresh} />
     </>
   );
 }

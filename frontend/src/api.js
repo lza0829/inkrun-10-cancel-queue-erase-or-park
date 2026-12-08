@@ -26,9 +26,16 @@ export const api = {
   savePolicy: (body) => req("/策略", { method: "PUT", body: JSON.stringify(body) }),
   enqueue: (body) => req("/作业", { method: "POST", body: JSON.stringify(body) }),
   start: (id) => req(`/作业/${id}/开打`, { method: "POST" }),
+  startNext: (head_id) =>
+    req("/开打手/下一笔", { method: "POST", body: JSON.stringify({ head_id }) }),
   finish: (id) => req(`/作业/${id}/收口`, { method: "POST" }),
   cancel: (id) => req(`/作业/${id}/取消`, { method: "POST" }),
   requeue: (id) => req(`/作业/${id}/重排队`, { method: "POST" }),
+  erase: (id, mode) =>
+    req(`/作业/${id}/剔除`, { method: "POST", body: JSON.stringify({ mode }) }),
+  stash: () => req("/暂存"),
+  recall: (id) => req(`/暂存/${id}/召回`, { method: "POST" }),
+  eraseOps: () => req("/剔除档"),
   jam: (body) => req("/纸道/卡纸", { method: "POST", body: JSON.stringify(body) }),
   verify: () => req("/合缝"),
   events: () => req("/事记"),

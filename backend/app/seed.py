@@ -1,9 +1,19 @@
 from __future__ import annotations
-from app.db import db, one, log
+from app import archive
+from app.db import dbw, one, log
+
+
+def recover_erases() -> int:
+    """启动时回收「提交前被杀」留下的游离剔除档，让列退回剔除前。"""
+    with dbw() as con:
+        removed = archive.recover_orphans(con)
+        if removed:
+            log(con, "回收", f"清理 {removed} 份未提交剔除档")
+        return removed
 
 
 def seed_if_empty() -> None:
-    with db() as con:
+    with dbw() as con:
         if one(con, "SELECT id FROM heads LIMIT 1"):
             return
         con.execute(

@@ -3,8 +3,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import PROJECT_NAME
 from app.routers import api
-from app.seed import seed_if_empty
+from app.seed import seed_if_empty, recover_erases
 
+recover_erases()
 seed_if_empty()
 
 app = FastAPI(title=PROJECT_NAME)
